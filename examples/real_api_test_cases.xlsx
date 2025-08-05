@@ -1,0 +1,7 @@
+# 根据实际接口数据创建的Excel测试用例模板
+# 注意：这是一个文本文件，用于展示正确的Excel格式
+
+测试ID,接口名称,请求方法,接口地址,请求参数,期望结果,变量提取,数据库验证
+TC001,新增记录,POST,/api/records,"{""operatorName"": ""接口"", ""operationType"": ""A""}","{""code"": ""0"", ""success"": true}","{""record_id"": ""$.data"", ""response_code"": ""$.code"", ""success_flag"": ""$.success""}",
+TC002,修改记录,PUT,/api/records/248,"{""operatorName"": ""接口更新""}","{""code"": ""0"", ""success"": true}","{""record_id"": ""$.data.id"", ""creator_name"": ""$.data.creatorName"", ""project_name"": ""$.data.projectName""}",
+TC003,查询记录,GET,/api/records,,"{""code"": ""0"", ""success"": true}","{""total_count"": ""$.data.total"", ""page_no"": ""$.data.pageNo"", ""first_record_id"": ""$.data.data[0].id""}","{""sql"": ""SELECT COUNT(*) FROM records"", ""expected"": 3}" 

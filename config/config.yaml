@@ -1,0 +1,64 @@
+# 数据库配置
+database:
+  mysql:
+    host: "10.0.104.230"
+    port: 23306
+    user: "root"
+    password: "GLDpcop#789"
+    database: "xjct"
+  mongodb:
+    host: "localhost"
+    port: 27017
+    database: "test_db"
+  redis:
+    host: "localhost"
+    port: 6379
+    password: ""
+
+# 邮件配置
+email:
+  smtp_server: "smtp.qq.com"
+  smtp_port: 465
+  sender_email: "541282210@qq.com"
+  sender_password: "lhywkfalemgrbcci"
+  recipients: ["541282210@qq.com", "zhoull-a@glodon.com"]
+
+# 企业微信配置
+wechat:
+  webhook_url: "https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=4d08319a-a543-4c2a-9d81-cbc96c02cf43"
+
+# 钉钉配置
+dingtalk:
+  webhook_url: "https://oapi.dingtalk.com/robot/send?access_token=46da915ff791045159283b9d5576e8978aba127218f210c04732aff1d863f2fd"
+
+# 测试环境配置
+environments:
+  web:
+    base_url: "http://jz-gtw-test.dgct.glodon.com"
+    headers:
+      authorization: "Bearer cn-8542d0a8-8555-45ca-873d-437a4f54ebee"
+      Content-Type: "application/json;charset=UTF-8"
+      x-coral-tenant: "5600001"
+  app:
+    base_url: "http://lh-jsjg-test.dgct.glodon.com"
+    headers:
+      authorization: "Bearer cn-8542d0a8-8555-45ca-873d-437a4f54ebee"
+      Content-Type: "application/json;charset=UTF-8"
+      x-coral-tenant: "5600001"
+
+# Mock服务配置
+mock:
+  enabled: true
+  port: 8080
+  base_url: "http://localhost:8080"
+
+# 重试配置
+retry:
+  max_attempts: 3
+  delay: 1
+
+# 日志配置
+logging:
+  level: "INFO"
+  format: "{time:YYYY-MM-DD HH:mm:ss} | {level} | {message}"
+  file: "logs/test.log" 

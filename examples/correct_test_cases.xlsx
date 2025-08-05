@@ -1,0 +1,9 @@
+# 注意：这是一个文本文件，用于展示正确的Excel格式
+# 实际使用时需要创建真正的Excel文件
+
+测试ID,接口名称,请求方法,接口地址,请求参数,期望结果,变量提取,数据库验证
+TC001,创建用户,POST,/api/users,"{""name"": ""张三"", ""age"": 25, ""email"": ""zhangsan@example.com""}","{""code"": 200, ""message"": ""success"", ""data"": {""id"": 1}}","{""user_id"": ""$.data.id"", ""user_name"": ""$.data.name""}",
+TC002,获取用户,GET,/api/users/1,,"{""code"": 200, ""data"": {""id"": 1, ""name"": ""张三""}}","{""user_name"": ""$.data.name""}","{""sql"": ""SELECT * FROM users WHERE id = 1"", ""expected"": [{""id"": 1, ""name"": ""张三""}]}"
+TC003,更新用户,PUT,/api/users/1,"{""name"": ""李四"", ""age"": 30}","{""code"": 200, ""message"": ""success""}",,
+TC004,删除用户,DELETE,/api/users/1,,"{""code"": 200, ""message"": ""success""}",,
+TC005,用户列表,GET,/api/users,,"{""code"": 200, ""data"": {""users"": [], ""total"": 0}}","{""total_count"": ""$.data.total""}","{""sql"": ""SELECT COUNT(*) FROM users"", ""expected"": 0}" 

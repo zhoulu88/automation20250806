@@ -216,11 +216,44 @@ class ResponseValidator:
             self._replace_variables_in_json(data)
             return json.dumps(data, ensure_ascii=False)
         except (json.JSONDecodeError, TypeError):
-            # 如果不是JSON格式，使用简单的字符串替换
-            for key, value in self.extracted_vars.items():
-                placeholder = f"${{{key}}}"
-                text = text.replace(placeholder, str(value))
-            return text
+            # 如果不是JSON格式，使用智能字符串替换
+            return self._replace_variables_in_string(text)
+    
+    def _replace_variables_in_string(self, text: str) -> str:
+        """在字符串中进行智能变量替换"""
+        logger.info(f"开始字符串变量替换，原始文本: {text}")
+        logger.info(f"当前提取的变量: {self.extracted_vars}")
+        
+        for key, value in self.extracted_vars.items():
+            placeholder = f"${{{key}}}"
+            if placeholder in text:
+                logger.info(f"字符串中替换变量: ${key} -> {value}")
+                # 判断变量值是否为数字
+                try:
+                    # 尝试转换为数字
+                    num_value = float(value)
+                    # 如果是整数，直接替换
+                    if num_value.is_integer():
+                        text = text.replace(placeholder, str(int(num_value)))
+                        logger.info(f"替换为数字: {int(num_value)}")
+                    else:
+                        text = text.replace(placeholder, str(num_value))
+                        logger.info(f"替换为浮点数: {num_value}")
+                except (ValueError, TypeError):
+                    # 如果不是数字，需要加引号
+                    # 查找变量在JSON中的位置，确保正确添加引号
+                    import re
+                    # 使用正则表达式查找变量位置，确保在JSON值位置添加引号
+                    pattern = rf'([":,]\s*){re.escape(placeholder)}(\s*[,}}])'
+                    replacement = r'\1"' + value + r'"\2'
+                    text = re.sub(pattern, replacement, text)
+                    logger.info(f"替换为字符串: \"{value}\"")
+                    logger.info(f"替换后的文本: {text}")
+            else:
+                logger.info(f"变量 ${key} 不在文本中")
+        
+        logger.info(f"字符串变量替换完成，最终文本: {text}")
+        return text
     
     def _replace_variables_in_json(self, data: Any):
         """递归替换JSON中的变量"""

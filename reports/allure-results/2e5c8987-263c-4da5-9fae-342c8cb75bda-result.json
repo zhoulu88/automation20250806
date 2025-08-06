@@ -1,0 +1,71 @@
+{
+  "uuid": "2e5c8987-263c-4da5-9fae-342c8cb75bda",
+  "name": "TC003 - 查询特种人员",
+  "fullName": "TC003 - 查询特种人员",
+  "status": "failed",
+  "statusDetails": {
+    "message": null,
+    "trace": ""
+  },
+  "stage": "finished",
+  "description": "接口测试: 查询特种人员",
+  "start": 1754445992731,
+  "stop": 1754445992731,
+  "labels": [
+    {
+      "name": "suite",
+      "value": "接口自动化测试"
+    },
+    {
+      "name": "testClass",
+      "value": "APITest"
+    },
+    {
+      "name": "method",
+      "value": "POST"
+    },
+    {
+      "name": "severity",
+      "value": "normal"
+    }
+  ],
+  "links": [],
+  "parameters": [
+    {
+      "name": "URL",
+      "value": "http://jz-gtw-test.dgct.glodon.com/dxm-business/safety/special-operator/page"
+    },
+    {
+      "name": "Method",
+      "value": "POST"
+    }
+  ],
+  "steps": [
+    {
+      "name": "发送请求",
+      "status": "passed",
+      "start": 1754445992731,
+      "stop": 1754445992731,
+      "attachments": []
+    },
+    {
+      "name": "响应验证",
+      "status": "failed",
+      "start": 1754445992731,
+      "stop": 1754445992731,
+      "attachments": []
+    }
+  ],
+  "attachments": [
+    {
+      "name": "请求信息",
+      "type": "text/plain",
+      "source": "request-758a8324-5123-409b-9214-555ad96ef09e.txt"
+    },
+    {
+      "name": "响应数据",
+      "type": "application/json",
+      "source": "response-60c15946-19fd-49e2-9948-7ebcc2b20c1d.json"
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+URL: http://jz-gtw-test.dgct.glodon.com/dxm-business/safety/special-operator/page
+Method: POST
+Params: "{\"pageNo\":1,\"pageSize\":10,\"nameOrQalificationNumber\":${user_name},\"projectId\":10807018}"

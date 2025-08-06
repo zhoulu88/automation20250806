@@ -30,6 +30,7 @@ wechat:
 # 钉钉配置
 dingtalk:
   webhook_url: "https://oapi.dingtalk.com/robot/send?access_token=46da915ff791045159283b9d5576e8978aba127218f210c04732aff1d863f2fd"
+  secret: "SECf5ddfd8d46a054c5717d7b59e44f83f1179e21328989a6cd4fad4170fbc08c1d"  # 钉钉机器人的密钥，如果设置了安全设置则需要填写
 
 # 测试环境配置
 environments:

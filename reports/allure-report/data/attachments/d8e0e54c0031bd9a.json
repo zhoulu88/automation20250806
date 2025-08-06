@@ -1,0 +1,6 @@
+{
+  "message": "参数转换失败:JSON parse error: Cannot construct instance of `com.glodon.city.jsjg.business.core.safety.specialoperator.api.SpecialOperatorPageRequest` (although at least one Creator exists): no String-argument constructor/factory method to deserialize from String value ('{\"pageNo\":1,\"pageSize\":10,\"nameOrQalificationNumber\":${user_name},\"projectId\":10807018}'); nested exception is com.fasterxml.jackson.databind.exc.MismatchedInputException: Cannot construct instance of `com.glodon.city.jsjg.business.core.safety.specialoperator.api.SpecialOperatorPageRequest` (although at least one Creator exists): no String-argument constructor/factory method to deserialize from String value ('{\"pageNo\":1,\"pageSize\":10,\"nameOrQalificationNumber\":${user_name},\"projectId\":10807018}')\n at [Source: (org.springframework.util.StreamUtils$NonClosingInputStream); line: 1, column: 1]",
+  "code": "4000",
+  "data": null,
+  "success": false
+}

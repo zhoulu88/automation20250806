@@ -1,13 +1,15 @@
-import asyncio
 import json
 import time
-from typing import Dict, Any, List, Optional
-from utils.logger import logger
-from utils.excel_manager import ExcelManager
+import asyncio
+import os
+from datetime import datetime
+from typing import Dict, Any, List
 from core.http_client import http_client
 from core.validator import validator
-from utils.database import db_manager
+from utils.logger import logger
+from utils.excel_manager import ExcelManager
 from utils.notification import notification_manager
+from utils.allure_generator import allure_generator
 
 
 class TestRunner:
@@ -15,53 +17,48 @@ class TestRunner:
     
     def __init__(self):
         self.test_results = []
-        self.current_test_case = None
+        # 设置测试开始时间
+        notification_manager.set_test_info()
+        # 确保reports目录存在
+        os.makedirs("reports", exist_ok=True)
+        os.makedirs("reports/allure-results", exist_ok=True)
     
     def run_test_case(self, test_case: Dict[str, Any]) -> Dict[str, Any]:
         """运行单个测试用例"""
-        self.current_test_case = test_case
-        test_id = test_case.get("测试编号", "未知")
-        test_name = test_case.get("测试用例名称", "未知")
+        logger.info(f"开始执行测试用例: {test_case.get('测试编号', '未知')} - {test_case.get('测试用例名称', '未知')}")
         
-        logger.info(f"开始执行测试用例: {test_id} - {test_name}")
+        result = self._execute_test_case(test_case)
+        self.test_results.append(result)
         
+        # 生成Allure结果
+        self._generate_allure_result(result)
+        
+        self._print_test_result(result)
+        return result
+    
+    def _generate_allure_result(self, result: Dict[str, Any]):
+        """生成Allure结果文件"""
         try:
-            # 执行测试
-            result = self._execute_test_case(test_case)
-            
-            # 记录结果
-            self.test_results.append(result)
-            
-            # 打印结果
-            self._print_test_result(result)
-            
-            return result
-            
+            # 使用自定义Allure生成器
+            allure_generator.generate_test_result(result)
         except Exception as e:
-            logger.error(f"测试用例执行异常: {e}")
-            result = {
-                "test_id": test_id,
-                "test_name": test_name,
-                "success": False,
-                "error": str(e),
-                "response_time": 0,
-                "retry_count": 0
-            }
-            self.test_results.append(result)
-            return result
+            logger.error(f"生成Allure结果失败: {e}")
     
     def _execute_test_case(self, test_case: Dict[str, Any]) -> Dict[str, Any]:
         """执行测试用例"""
-        test_id = test_case.get("测试编号", "未知")
-        test_name = test_case.get("测试用例名称", "未知")
-        interface_name = test_case.get("接口名称", "未知")
+        test_id = test_case.get("测试编号", "")
+        test_name = test_case.get("测试用例名称", "")
+        interface_name = test_case.get("接口名称", "")
         url = test_case.get("接口url", "")
         method = test_case.get("请求方法", "GET")
         data_type = test_case.get("请求数据类型", "json")
         params = test_case.get("请求参数", "")
-        db_validation = test_case.get("数据库验证", "")
-        extract_vars = test_case.get("提取变量", "")
         expected_result = test_case.get("预期结果", "")
+        extract_vars = test_case.get("提取变量", "")
+        db_validation = test_case.get("数据库验证", "")
+        
+        start_time = time.time()
+        retry_count = 0
         
         # 替换变量
         logger.info(f"变量替换前的URL: {url}")
@@ -73,10 +70,6 @@ class TestRunner:
         
         # 解析参数
         request_data = self._parse_params(params, data_type)
-        
-        # 记录开始时间
-        start_time = time.time()
-        retry_count = 0
         
         # 发送请求
         try:
@@ -193,12 +186,7 @@ class TestRunner:
         if not db_validation:
             return {"success": True, "message": "无需数据库验证"}
         
-        try:
-            # 这里可以根据需要解析数据库验证规则
-            return validator.validate_database(db_validation, None)
-        except Exception as e:
-            logger.error(f"数据库验证失败: {e}")
-            return {"success": False, "message": str(e)}
+        return validator.validate_database(db_validation, None)
     
     def _extract_variables(self, response: Any, extract_vars: str):
         """提取变量"""
@@ -253,10 +241,16 @@ class TestRunner:
             
             # 更新Excel中的执行结果
             excel_manager.write_result(i, "执行结果", "通过" if result["success"] else "失败")
-            excel_manager.write_result(i, "响应时间(ms)", f"{result['response_time']*1000:.0f}")
+            excel_manager.write_result(i, "响应时间(s)", f"{result['response_time']:.3f}")
         
         excel_manager.save_workbook()
         logger.info("测试执行完成，结果已保存到Excel文件")
+        
+        # 生成Allure总结文件
+        try:
+            allure_generator.generate_summary(results)
+        except Exception as e:
+            logger.error(f"生成Allure总结文件失败: {e}")
         
         return results
     
@@ -296,15 +290,11 @@ class TestRunner:
     
     def send_notification(self, report: Dict[str, Any]):
         """发送通知"""
-        title = "接口自动化测试报告"
-        content = f"""
-测试总数: {report['total_count']}
-成功数量: {report['success_count']}
-失败数量: {report['fail_count']}
-成功率: {report['success_rate']}
-        """
-        
-        notification_manager.send_notification(title, content)
+        try:
+            results = notification_manager.send_notification(report, include_allure=True)
+            logger.info(f"通知发送结果: {results}")
+        except Exception as e:
+            logger.error(f"通知发送失败: {e}")
 
 
 # 全局测试运行器实例
